@@ -1,0 +1,12 @@
+{
+  "name": "orthos",
+  "displayName": "Orthos",
+  "version": "1.1.0",
+  "logo": "assets/logo.png",
+  "description": "Meta-cognitive precision protocol for frontier coding agents: six lean verification gates and a zero-dependency Python auditor for claims, path anchors, commit SHAs, and git diffs.",
+  "suggestedPrompts": [
+    "Review this plan with Orthos P1 negative-space and P2 claim ledger",
+    "Audit our staged git diff with orthos_audit.py --staged --strict",
+    "Write a truth-anchored P6 handoff for this session and run orthos_audit.py handoff"
+  ]
+}

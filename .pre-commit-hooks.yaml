@@ -1,0 +1,20 @@
+# Pre-commit hook definitions for Orthos.
+# Usage in another repo's .pre-commit-config.yaml:
+#   - repo: https://github.com/<org>/orthos
+#     rev: v1.1.0
+#     hooks:
+#       - id: orthos-diff
+#       - id: orthos-claims
+
+- id: orthos-diff
+  name: Orthos diff audit (staged, strict)
+  entry: python3 scripts/orthos_audit.py diff --staged --strict --max-added 250
+  language: system
+  pass_filenames: false
+  always_run: true
+
+- id: orthos-claims
+  name: Orthos unresolved claim check
+  entry: python3 scripts/orthos_audit.py claims
+  language: system
+  types: [markdown]

@@ -2,6 +2,19 @@
 
 All notable changes to **Orthos** will be documented in this file.
 
+## [1.1.0] - 2026-12-30
+
+### Added
+- `plugin.json` manifest and brand assets (`assets/logo.png`, `assets/thumbnail.png`).
+- Windows PowerShell installer (`install.ps1`) and `--plugin` mode in both `install.sh` and `install.ps1`.
+- `orthos_audit.py` enhancements:
+  - Line-range bounds checking and fenced code-block skipping in `anchors`.
+  - `--check-sha` flag to verify backticked commit SHAs against git history.
+  - `--staged`, `--strict`, and expanded stub/debug marker detection in `diff`.
+  - `--format json` across all subcommands.
+  - New combined `handoff` subcommand for P6 verification.
+- Independent P3 oracle example (`examples/sample-oracle-test.py`), evaluation scenarios (`evals/scenarios.md`), and `.pre-commit-hooks.yaml`.
+
 ## [1.0.0] - 2026-12-30
 
 ### Added

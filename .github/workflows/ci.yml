@@ -21,17 +21,21 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Run unit tests
-        run: python3 -m unittest discover -s tests -v
+      - name: Run unit tests and P3 oracle example
+        run: |
+          python3 -m unittest discover -s tests -v
+          python3 -m unittest examples/sample-oracle-test.py -v
 
-      - name: Self-audit skill docs and example handoff
+      - name: Self-audit skill docs, evals, and example handoff
         run: |
           python3 scripts/orthos_audit.py claims SKILL.md
           python3 scripts/orthos_audit.py claims README.md
           python3 scripts/orthos_audit.py claims CONTRIBUTING.md
           python3 scripts/orthos_audit.py claims references/protocols.md
-          python3 scripts/orthos_audit.py claims examples/sample-handoff.md --allow-open-loops
-          python3 scripts/orthos_audit.py anchors examples/sample-handoff.md --root .
+          python3 scripts/orthos_audit.py claims evals/scenarios.md
+          python3 scripts/orthos_audit.py handoff examples/sample-handoff.md --root .
 
-      - name: Check installer dry-run
-        run: bash install.sh --global --dry-run
+      - name: Check installer dry-runs
+        run: |
+          bash install.sh --global --dry-run
+          bash install.sh --plugin --dry-run
