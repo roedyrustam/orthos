@@ -6,6 +6,7 @@ Subcommands:
   anchors <file>  Verify that backticked file anchors (and line ranges) exist on disk.
   diff            Audit git diff for bloat, stub/debug markers, and scope stats.
   handoff <file>  Combined P6 gate: claims (--allow-open-loops) + anchors + optional SHA check.
+  verify          Combined pre-finish gate: diff + optional handoff verification.
 """
 
 from __future__ import annotations
@@ -326,6 +327,52 @@ def cmd_handoff(path: Path, root: Path, check_sha: bool, fmt: str) -> int:
     return 1 if failed else 0
 
 
+def cmd_verify(
+    max_added: int,
+    base: str | None,
+    staged: bool,
+    strict: bool,
+    handoff: Path | None,
+    root: Path,
+    check_sha: bool,
+    fmt: str,
+) -> int:
+    d_code, d_payload, d_lines = _audit_diff(max_added, base, staged, strict)
+    if d_code == 2:
+        return 2
+
+    all_lines = [*d_lines]
+    h_payload = None
+    h_failed = False
+
+    if handoff is not None:
+        c_code, c_payload, c_lines = _audit_claims(handoff, allow_open_loops=True)
+        if c_code == 2:
+            return 2
+        a_code, a_payload, a_lines = _audit_anchors(handoff, root, check_sha)
+        if a_code == 2:
+            return 2
+        h_failed = (c_code != 0) or (a_code != 0)
+        h_payload = {
+            "file": str(handoff),
+            "status": "fail" if h_failed else "pass",
+            "claims": c_payload,
+            "anchors": a_payload,
+        }
+        all_lines.extend([*c_lines, *a_lines])
+
+    failed = (d_code != 0) or h_failed
+    all_lines.append("FAIL: verify gate failed." if failed else "PASS: verify gate passed.")
+    payload = {
+        "command": "verify",
+        "status": "fail" if failed else "pass",
+        "diff": d_payload,
+        "handoff": h_payload,
+    }
+    _emit(payload, all_lines, fmt)
+    return 1 if failed else 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Orthos deterministic precision verifier")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -378,6 +425,23 @@ def main() -> int:
     p_handoff.add_argument("--check-sha", action="store_true")
     p_handoff.add_argument("--format", choices=("text", "json"), default="text")
 
+    p_verify = sub.add_parser(
+        "verify",
+        help="Combined pre-finish gate: diff + optional handoff verification",
+    )
+    p_verify.add_argument("--max-added", type=int, default=250, help="Max added lines")
+    p_verify.add_argument("--base", type=str, default=None, help="Optional git base ref")
+    p_verify.add_argument("--staged", action="store_true", help="Audit staged changes (--cached)")
+    p_verify.add_argument(
+        "--strict",
+        action="store_true",
+        help="Fail on newly added stub/debug markers even under --max-added",
+    )
+    p_verify.add_argument("--handoff", type=Path, default=None, help="Optional handoff markdown file")
+    p_verify.add_argument("--root", type=Path, default=Path.cwd())
+    p_verify.add_argument("--check-sha", action="store_true")
+    p_verify.add_argument("--format", choices=("text", "json"), default="text")
+
     args = parser.parse_args()
     if args.command == "claims":
         return cmd_claims(args.file, args.allow_open_loops, args.format)
@@ -387,6 +451,17 @@ def main() -> int:
         return cmd_diff(args.max_added, args.base, args.staged, args.strict, args.format)
     if args.command == "handoff":
         return cmd_handoff(args.file, args.root, args.check_sha, args.format)
+    if args.command == "verify":
+        return cmd_verify(
+            args.max_added,
+            args.base,
+            args.staged,
+            args.strict,
+            args.handoff,
+            args.root,
+            args.check_sha,
+            args.format,
+        )
     return 2
 
 

@@ -2,6 +2,15 @@
 
 All notable changes to **Orthos** will be documented in this file.
 
+## [1.2.0] - 2026-12-30
+
+### Changed
+- Refactored `SKILL.md` to an ultra-lean evergreen contract format (~50% smaller): removed tutorial prose frontier models already know, keeping only narrow risk triggers, stop conditions, tag contracts, and verifier CLI commands.
+
+### Added
+- `orthos_audit.py verify` subcommand combining **P5** (`diff`) and optional **P6** (`handoff`) into a single pre-finish gate with `--format json`.
+- Unit test coverage for `verify` (pass and strict stub failure).
+
 ## [1.1.0] - 2026-12-30
 
 ### Added

@@ -128,6 +128,9 @@ python3 scripts/orthos_audit.py diff --base main --max-added 400 --format json
 
 # 4. Combined P6 handoff gate (claims --allow-open-loops + anchors + SHA check)
 python3 scripts/orthos_audit.py handoff path/to/handoff.md --root . --check-sha
+
+# 5. Combined pre-finish gate (P5 diff + optional P6 handoff)
+python3 scripts/orthos_audit.py verify --staged --strict --handoff path/to/handoff.md --check-sha
 ```
 
 Exit codes: `0` pass, `1` audit violation, `2` missing file or git error.

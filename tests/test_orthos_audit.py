@@ -185,6 +185,53 @@ class TestOrthosAudit(unittest.TestCase):
             fail = run_audit("handoff", str(doc), "--root", str(repo))
             self.assertEqual(fail.returncode, 1)
 
+    def test_verify_combined_pre_finish_gate(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            sha = init_git_repo(repo)
+            doc = repo / "handoff.md"
+            doc.write_text(
+                f"## Verified State\n- Commit: `{sha}`\n- Anchor: `app.py:1`\n",
+                encoding="utf-8",
+            )
+            f = repo / "app.py"
+            f.write_text("a = 1\nb = 2\n", encoding="utf-8")
+
+            ok = run_audit(
+                "verify",
+                "--strict",
+                "--max-added",
+                "10",
+                "--handoff",
+                str(doc),
+                "--root",
+                str(repo),
+                "--check-sha",
+                "--format",
+                "json",
+                cwd=repo,
+            )
+            self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
+            data = json.loads(ok.stdout)
+            self.assertEqual(data["status"], "pass")
+            self.assertEqual(data["diff"]["status"], "pass")
+            self.assertEqual(data["handoff"]["status"], "pass")
+
+            # Add stub marker -> strict verify must fail
+            stub_line = "# TO" + "DO: fix later\n"
+            f.write_text("a = 1\nb = 2\n" + stub_line, encoding="utf-8")
+            fail = run_audit(
+                "verify",
+                "--strict",
+                "--handoff",
+                str(doc),
+                "--root",
+                str(repo),
+                cwd=repo,
+            )
+            self.assertEqual(fail.returncode, 1)
+            self.assertIn("FAIL: verify gate failed.", fail.stdout)
+
     def test_missing_file_returns_exit_2(self) -> None:
         res = run_audit("claims", "/nonexistent/orthos_missing_file.md")
         self.assertEqual(res.returncode, 2)
