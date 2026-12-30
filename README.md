@@ -4,6 +4,9 @@
 
 # Orthos
 
+[![CI](https://github.com/roedyrustam/orthos/actions/workflows/ci.yml/badge.svg)](https://github.com/roedyrustam/orthos/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-06B6D4.svg)](LICENSE)
+
 **Meta-cognitive precision protocol for frontier coding agents.**
 
 Instead of bundling verbose framework tutorials that frontier models already know, **Orthos** ships six lean, high-leverage verification gates—plus a zero-dependency Python auditor—designed to make autonomous agents more accurate, skeptical of their own assumptions, and surgical in their edits.
@@ -128,6 +131,19 @@ python3 scripts/orthos_audit.py handoff path/to/handoff.md --root . --check-sha
 ```
 
 Exit codes: `0` pass, `1` audit violation, `2` missing file or git error.
+
+### Pre-commit Hooks
+
+Add to `.pre-commit-config.yaml` in any repository to automate **P5** diff and **P2** claim checks:
+
+```yaml
+repos:
+  - repo: https://github.com/roedyrustam/orthos
+    rev: v1.1.0
+    hooks:
+      - id: orthos-diff
+      - id: orthos-claims
+```
 
 ## Run Tests Locally
 

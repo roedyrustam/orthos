@@ -10,4 +10,4 @@
 - Ignore fenced code blocks and inline backticked spans when checking prose claims — evidence: [VERIFIED: `scripts/orthos_audit.py`]
 
 ## Open Loops
-- OPEN_LOOP: Publish repository to GitHub and tag release `v1.0.0`.
+- OPEN_LOOP: Run `evals/scenarios.md` (E1–E5) on a real target repository and record baseline vs Orthos metrics.
